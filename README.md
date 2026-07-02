@@ -40,6 +40,14 @@ Open http://localhost:3000. With no API key configured the app runs in **demo mo
 
 3. Restart the server (`npm start`). The header's "Demo data" badge disappears and all analytics run on your live orders and drivers.
 
+To verify the live connection end-to-end (key accepted, orders retrievable, every analytics field mapped against your account's real data):
+
+```bash
+npm run test:connection
+```
+
+It prints per-field coverage; if any field shows 0%, it also prints one redacted raw order so the field mapping in `lib/shipday.js` can be adjusted to your account's format.
+
 The server keeps your API key private — the browser only ever talks to the local server, never to ShipDay directly. Responses are cached for 2 minutes so playing with filters doesn't hammer the ShipDay API.
 
 ## How it works
