@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipDay Analytics</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232a78d6'/%3E%3Cpath d='M3 10h4v3H3zM6 6h4v7H6zM9 3h4v10H9z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>ShipDay Analytics</h1>
+      <span id="demo-badge" class="badge" hidden>Demo data</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="refresh-btn" class="btn" type="button" title="Refresh data">&#x21bb; Refresh</button>
+      <button id="export-btn" class="btn" type="button" title="Export filtered orders to CSV">&#x2913; Export CSV</button>
+      <button id="theme-btn" class="btn" type="button" title="Toggle light / dark">&#9681;</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- One filter row above everything it scopes -->
+    <section class="filters" aria-label="Filters">
+      <label class="filter">
+        <span>Date range</span>
+        <select id="f-range">
+          <option value="today">Today</option>
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="mtd">Month to date</option>
+          <option value="custom">Custom…</option>
+        </select>
+      </label>
+      <label class="filter" id="f-custom-start-wrap" hidden>
+        <span>From</span>
+        <input type="date" id="f-start" />
+      </label>
+      <label class="filter" id="f-custom-end-wrap" hidden>
+        <span>To</span>
+        <input type="date" id="f-end" />
+      </label>
+      <label class="filter">
+        <span>Driver</span>
+        <select id="f-driver"><option value="">All drivers</option></select>
+      </label>
+      <label class="filter">
+        <span>Status</span>
+        <select id="f-status"><option value="">All statuses</option></select>
+      </label>
+      <label class="filter">
+        <span>Pickup location</span>
+        <select id="f-pickup"><option value="">All locations</option></select>
+      </label>
+      <label class="filter">
+        <span>Area</span>
+        <select id="f-area"><option value="">All areas</option></select>
+      </label>
+      <label class="filter filter-grow">
+        <span>Search</span>
+        <input type="search" id="f-search" placeholder="Order #, customer, address…" />
+      </label>
+    </section>
+
+    <div id="error-banner" class="error-banner" hidden></div>
+
+    <!-- KPI row -->
+    <section class="kpi-row" id="kpi-row" aria-label="Key metrics"></section>
+
+    <!-- Charts -->
+    <section class="grid">
+      <div class="card card-wide" data-chart="ordersTrend">
+        <div class="card-head">
+          <h2>Orders over time</h2>
+          <button class="btn btn-ghost table-toggle" type="button" aria-pressed="false">Table</button>
+        </div>
+        <div class="chart-box tall"><canvas id="c-orders-trend"></canvas></div>
+        <div class="chart-table" hidden></div>
+      </div>
+
+      <div class="card card-wide" data-chart="revenueTrend">
+        <div class="card-head">
+          <h2>Revenue over time</h2>
+          <button class="btn btn-ghost table-toggle" type="button" aria-pressed="false">Table</button>
+        </div>
+        <div class="chart-box tall"><canvas id="c-revenue-trend"></canvas></div>
+        <div class="chart-table" hidden></div>
+      </div>
+
+      <div class="card" data-chart="statusBreakdown">
+        <div class="card-head">
+          <h2>Order status breakdown</h2>
+          <button class="btn btn-ghost table-toggle" type="button" aria-pressed="false">Table</button>
+        </div>
+        <div class="chart-box"><canvas id="c-status"></canvas></div>
+        <div class="chart-table" hidden></div>
+      </div>
+
+      <div class="card" data-chart="driverDeliveries">
+        <div class="card-head">
+          <h2>Deliveries by driver</h2>
+          <button class="btn btn-ghost table-toggle" type="button" aria-pressed="false">Table</button>
+        </div>
+        <div class="chart-box"><canvas id="c-drivers"></canvas></div>
+        <div class="chart-table" hidden></div>
+      </div>
+
+      <div class="card card-wide" data-chart="heatmap">
+        <div class="card-head">
+          <h2>Order volume by hour &amp; day</h2>
+          <button class="btn btn-ghost table-toggle" type="button" aria-pressed="false">Table</button>
+        </div>
+        <div id="heatmap" class="heatmap" role="img" aria-label="Heatmap of order volume by hour of day and day of week"></div>
+        <div class="chart-table" hidden></div>
+      </div>
+
+      <div class="card" data-chart="durationByHour">
+        <div class="card-head">
+          <h2>Avg delivery time by hour</h2>
+          <button class="btn btn-ghost table-toggle" type="button" aria-pressed="false">Table</button>
+        </div>
+        <div class="chart-box"><canvas id="c-duration-hour"></canvas></div>
+        <div class="chart-table" hidden></div>
+      </div>
+
+      <div class="card" data-chart="topAreas">
+        <div class="card-head">
+          <h2>Top delivery areas</h2>
+          <button class="btn btn-ghost table-toggle" type="button" aria-pressed="false">Table</button>
+        </div>
+        <div class="chart-box"><canvas id="c-areas"></canvas></div>
+        <div class="chart-table" hidden></div>
+      </div>
+
+      <div class="card" data-chart="distanceHist">
+        <div class="card-head">
+          <h2>Delivery distance distribution</h2>
+          <button class="btn btn-ghost table-toggle" type="button" aria-pressed="false">Table</button>
+        </div>
+        <div class="chart-box"><canvas id="c-distance"></canvas></div>
+        <div class="chart-table" hidden></div>
+      </div>
+    </section>
+
+    <!-- Driver performance table -->
+    <section class="card card-full">
+      <div class="card-head"><h2>Driver performance</h2></div>
+      <div class="table-wrap">
+        <table id="driver-table" class="data-table">
+          <thead>
+            <tr>
+              <th data-sort="name">Driver</th>
+              <th data-sort="orders" class="num">Orders</th>
+              <th data-sort="delivered" class="num">Delivered</th>
+              <th data-sort="onTimeRate" class="num">On-time %</th>
+              <th data-sort="avgDuration" class="num">Avg delivery time</th>
+              <th data-sort="revenue" class="num">Revenue</th>
+              <th data-sort="tips" class="num">Tips</th>
+              <th data-sort="avgDistance" class="num">Avg distance</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Orders table -->
+    <section class="card card-full">
+      <div class="card-head">
+        <h2>Orders</h2>
+        <span id="orders-count" class="muted"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="orders-table" class="data-table">
+          <thead>
+            <tr>
+              <th data-sort="orderNumber">Order</th>
+              <th data-sort="placedAt">Placed</th>
+              <th data-sort="status">Status</th>
+              <th data-sort="driverName">Driver</th>
+              <th data-sort="pickupName">Pickup</th>
+              <th data-sort="deliveryAddress">Delivery address</th>
+              <th data-sort="deliveryDurationMin" class="num">Delivery time</th>
+              <th data-sort="distance" class="num">Distance</th>
+              <th data-sort="tip" class="num">Tip</th>
+              <th data-sort="totalCost" class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <button id="show-more" class="btn" type="button" hidden>Show more</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <script src="/vendor/chartjs/chart.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

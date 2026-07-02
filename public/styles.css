@@ -1,0 +1,280 @@
+/* ShipDay Analytics — chart chrome & palette.
+   Colors are defined once per theme as custom properties; everything,
+   including the Chart.js configs in app.js, reads these roles. */
+
+:root {
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --baseline: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.1);
+  --series-1: #2a78d6;
+  --series-2: #1baf7a;
+  --delta-good: #006300;
+  --delta-bad: #d03b3b;
+  --tooltip-bg: #262622;
+  --tooltip-ink: #ffffff;
+  /* sequential blue ramp endpoints for the heatmap (near-zero recedes to surface) */
+  --seq-lo: #cde2fb;
+  --seq-hi: #0d366b;
+}
+
+[data-theme='dark'] {
+  --page: #0d0d0d;
+  --surface: #1a1a19;
+  --ink: #ffffff;
+  --ink-2: #c3c2b7;
+  --muted: #898781;
+  --grid: #2c2c2a;
+  --baseline: #383835;
+  --border: rgba(255, 255, 255, 0.1);
+  --series-1: #3987e5;
+  --series-2: #199e70;
+  --delta-good: #0ca30c;
+  --delta-bad: #e66767;
+  --tooltip-bg: #f0efec;
+  --tooltip-ink: #0b0b0b;
+  --seq-lo: #1d2836;
+  --seq-hi: #86b6ef;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 20px 48px;
+}
+
+/* ------- top bar ------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px 20px 10px;
+}
+.topbar-title { display: flex; align-items: center; gap: 10px; }
+.topbar h1 { font-size: 20px; font-weight: 650; margin: 0; }
+.topbar-actions { display: flex; gap: 8px; }
+
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.btn {
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--baseline); }
+.btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.btn-ghost:hover { color: var(--ink); border-color: var(--border); }
+.btn-ghost[aria-pressed='true'] { color: var(--ink); background: var(--page); border-color: var(--border); }
+
+/* ------- filters: one row, above everything they scope ------- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px 0 16px;
+}
+.filter { display: flex; flex-direction: column; gap: 4px; }
+.filter > span { font-size: 12px; color: var(--muted); }
+.filter-grow { flex: 1 1 180px; }
+.filters select,
+.filters input {
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-width: 130px;
+}
+.filter-grow input { width: 100%; }
+
+.error-banner {
+  background: var(--surface);
+  border: 1px solid var(--delta-bad);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+
+/* ------- KPI row ------- */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.stat .label { font-size: 12px; color: var(--muted); }
+.stat .value { font-size: 26px; font-weight: 600; margin-top: 2px; }
+.stat .delta { font-size: 12px; margin-top: 2px; color: var(--muted); }
+.stat .delta.up { color: var(--delta-good); }
+.stat .delta.down { color: var(--delta-bad); }
+
+/* ------- chart grid ------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px 12px;
+  min-width: 0;
+}
+.card-wide { grid-column: span 2; }
+.card-full { margin-top: 12px; }
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.card-head h2 { font-size: 14px; font-weight: 600; margin: 0; color: var(--ink-2); }
+
+/* container height includes the x-axis band — the canvas never clips its labels */
+.chart-box { position: relative; height: 260px; }
+.chart-box.tall { height: 300px; }
+.loading .chart-box, .loading .heatmap, .loading .kpi-row { opacity: 0.5; transition: opacity 0.2s; }
+
+@media (max-width: 860px) {
+  .grid { grid-template-columns: 1fr; }
+  .card-wide { grid-column: span 1; }
+}
+
+/* ------- heatmap (custom HTML grid, sequential ramp) ------- */
+.heatmap {
+  display: grid;
+  grid-template-columns: 44px repeat(24, 1fr);
+  gap: 2px; /* the surface gap does the separating */
+  align-items: stretch;
+}
+.heatmap .hm-corner, .heatmap .hm-collabel, .heatmap .hm-rowlabel {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+}
+.heatmap .hm-collabel { justify-content: center; }
+.heatmap .hm-rowlabel { padding-right: 6px; justify-content: flex-end; }
+.heatmap .hm-cell {
+  aspect-ratio: 1.4;
+  border-radius: 3px;
+  min-height: 18px;
+}
+.heatmap .hm-cell:hover { outline: 2px solid var(--baseline); outline-offset: 1px; }
+.hm-legend {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.hm-legend .hm-swatches { display: flex; gap: 2px; }
+.hm-legend .hm-swatch { width: 18px; height: 10px; border-radius: 2px; }
+
+/* ------- tables ------- */
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, .data-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--grid);
+  white-space: nowrap;
+}
+.data-table th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.data-table th.sorted-asc::after { content: ' \2191'; }
+.data-table th.sorted-desc::after { content: ' \2193'; }
+.data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table tbody tr:hover { background: var(--page); }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.status-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+.table-foot { padding-top: 10px; text-align: center; }
+.muted { color: var(--muted); font-size: 12px; }
+
+/* per-chart table twin */
+.chart-table { max-height: 300px; overflow-y: auto; }
+.chart-table table { width: 100%; border-collapse: collapse; }
+.chart-table th, .chart-table td {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--grid);
+  font-size: 13px;
+}
+.chart-table th { color: var(--muted); font-size: 12px; }
+.chart-table td.num, .chart-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ------- shared HTML tooltip (heatmap) ------- */
+.tooltip {
+  position: fixed;
+  z-index: 10;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-ink);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  pointer-events: none;
+  max-width: 260px;
+}
+.tooltip .t-value { font-weight: 650; font-size: 13px; }
